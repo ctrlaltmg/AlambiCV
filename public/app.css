@@ -34,9 +34,17 @@
   box-sizing: border-box;
 }
 
+/*
+ * The full-width bars count the scrollbar, so they stick out by its width. Only on the body, the
+ * browser would hand this rule over to the window, which can still be moved.
+ */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
-  overflow-x: clip;
 }
 
 #app {
@@ -893,6 +901,18 @@ legend {
   }
 }
 
+/* The steps and the buttons no longer fit in one row, so the steps get their own. */
+@media (max-width: 78rem) {
+  .top nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .top nav button {
+    padding: 0.7rem 0.5rem;
+  }
+}
+
 @media (max-width: 56rem) {
   #step-cv,
   .split,
@@ -903,15 +923,6 @@ legend {
   #step-cv {
     gap: 2rem;
     padding-block: 2.5rem;
-  }
-
-  .top nav {
-    order: 1;
-    width: 100%;
-  }
-
-  .top nav button {
-    padding: 0.7rem 0.5rem;
   }
 }
 
