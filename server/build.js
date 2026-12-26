@@ -3,7 +3,8 @@ import { dirname, join } from "node:path";
 import { PAGE_POLICY } from "./app.js";
 import { loadFiles } from "./files.js";
 import { MODELS, readModel } from "./models.js";
-import { failedMost, publishEmployer, withPolicy } from "./publish.js";
+import { mapLimited } from "./providers.js";
+import { allFailed, publishEmployer, withPolicy } from "./publish.js";
 import { JOB_SOURCES } from "./sources.js";
 
 /**
@@ -13,14 +14,19 @@ import { JOB_SOURCES } from "./sources.js";
 const ROOT = join(import.meta.dirname, "..");
 const OUTPUT = join(ROOT, "dist");
 
-const results = await Promise.all(
-  Object.entries(JOB_SOURCES).map(([employer, source]) => publishEmployer(employer, source)),
+// Many employers share a platform, which refuses whoever asks for all of them at once.
+const EMPLOYERS_AT_ONCE = 4;
+
+const results = await mapLimited(
+  Object.entries(JOB_SOURCES),
+  EMPLOYERS_AT_ONCE,
+  ([employer, source]) => publishEmployer(employer, source),
 );
-for (const { employer, listings } of results) {
-  console.log(`${employer}: ${listings ? `${listings.length} offers` : "no answer"}`);
+for (const { employer, listings, error } of results) {
+  console.log(`${employer}: ${listings ? `${listings.length} offers` : `no answer (${error})`}`);
 }
-// The site that is already online is better than one with hardly any offers.
-if (failedMost(results)) throw new Error("Most employers did not answer: nothing is published");
+// The page says which employers are missing. With none, the site already online is better.
+if (allFailed(results)) throw new Error("No employer answered: nothing is published");
 
 await rm(OUTPUT, { recursive: true, force: true });
 /** @param {string} path @param {string | Buffer} content */

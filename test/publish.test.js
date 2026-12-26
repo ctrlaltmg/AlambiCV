@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { failedMost, publishEmployer, withPolicy } from "../server/publish.js";
+import { secondsToWait } from "../server/providers.js";
+import { allFailed, publishEmployer, withPolicy } from "../server/publish.js";
 import { JOB_SOURCES } from "../server/sources.js";
 
 const listing = (/** @type {string} */ ref) => ({
@@ -39,15 +40,33 @@ test("only open offers are published, with what they ask for and without their t
   assert.doesNotMatch(JSON.stringify(listings), /Texto de la empresa/);
 });
 
-test("an employer that does not answer is reported, and too many stop the publication", async () => {
+test("an employer that does not answer is reported, and none at all stops the publication", async () => {
   const failed = await publishEmployer("bayer", JOB_SOURCES.bayer, {
     list: async () => {
       throw new Error("down");
     },
   });
-  assert.deepEqual(failed, { employer: "bayer", error: true });
-  assert.equal(failedMost([failed, failed, { employer: "gsk", listings: [] }]), true);
-  assert.equal(failedMost([failed, { employer: "gsk", listings: [] }]), false);
+  assert.deepEqual(failed, { employer: "bayer", error: "down" });
+  assert.equal(allFailed([failed, failed]), true);
+  assert.equal(allFailed([failed, failed, { employer: "gsk", listings: [] }]), false);
+});
+
+test("an employer that lists its offers but refuses to show them has not answered", async () => {
+  const refused = await publishEmployer("bayer", JOB_SOURCES.bayer, {
+    list: async () => ["one", "two"].map(listing),
+    read: async () => {
+      throw new Error("Unexpected status 429");
+    },
+  });
+  assert.deepEqual(refused, { employer: "bayer", error: "Unexpected status 429" });
+});
+
+test("a busy site is asked again when it says, and one that refuses is not", () => {
+  assert.equal(secondsToWait(429, "7", 0), 7);
+  assert.equal(secondsToWait(503, null, 1), 10);
+  assert.equal(secondsToWait(429, "7", 2), null, "it does not insist forever");
+  assert.equal(secondsToWait(429, "3600", 0), null);
+  assert.equal(secondsToWait(403, "7", 0), null);
 });
 
 test("the published page carries its security policy, or is not published", () => {

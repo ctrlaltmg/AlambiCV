@@ -32,7 +32,7 @@ From public guides, linked on the page: [Europass](https://europass.europa.eu/en
 
 From the career sites of 37 companies, and only where their `robots.txt` allows it. The list is in `server/sources.js`.
 
-The published site is rebuilt three times a day with the offers open at that moment. It holds the title, place, dates, link and requirements of each one, not the text of the employer. Offers whose closing date has passed are hidden. If most companies do not answer, the previous version stays.
+The published site is rebuilt three times a day with the offers open at that moment. It holds the title, place, dates, link and requirements of each one, not the text of the employer. Offers whose closing date has passed are hidden. The page says which companies did not answer.
 
 ## How employers are ranked
 

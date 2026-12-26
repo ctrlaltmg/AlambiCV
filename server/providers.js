@@ -1,3 +1,4 @@
+import { setTimeout } from "node:timers/promises";
 import { decodeEntities, htmlToText, isInSpain, spanishPlaces } from "./text.js";
 
 /**
@@ -16,6 +17,10 @@ const WORKDAY_PAGE = 20;
 const MAX_LISTINGS = 400;
 const MAX_BYTES = 5_000_000;
 const TIMEOUT_MS = 15_000;
+const BUSY = new Set([429, 503]);
+const RETRIES = 2;
+const DEFAULT_WAIT_S = 5;
+const MAX_WAIT_S = 30;
 // Requests at once to one employer: quick enough for the person, gentle enough for the site.
 const DETAIL_CONCURRENCY = 4;
 
@@ -42,11 +47,26 @@ export const isValidRef = (source, ref) =>
   REF_PATTERN[source.type].test(ref) && !/(^|\/)(\.|%2e){1,2}(\/|$)/i.test(ref);
 
 /**
+ * How long a site that has been asked too often wants us to wait. Null means not to insist.
+ * @param {number} status
+ * @param {string | null} retryAfter Seconds. The form with a date is hardly used.
+ * @param {number} attempt From 0.
+ */
+export const secondsToWait = (status, retryAfter, attempt) => {
+  if (!BUSY.has(status) || attempt >= RETRIES) return null;
+  const asked = Number.parseInt(retryAfter ?? "", 10);
+  const seconds = Number.isNaN(asked) ? DEFAULT_WAIT_S * (attempt + 1) : asked;
+  return seconds <= MAX_WAIT_S ? seconds : null;
+};
+
+/**
  * Redirects are never followed: a closed opening redirects, and so would a hijacked site.
  * @param {string} url
  * @param {RequestInit} [options]
+ * @param {number} [attempt]
+ * @returns {Promise<{ status: number, body: string }>}
  */
-const request = async (url, options = {}) => {
+const request = async (url, options = {}, attempt = 0) => {
   const response = await fetch(url, {
     ...options,
     redirect: "manual",
@@ -54,7 +74,10 @@ const request = async (url, options = {}) => {
   });
   if (!response.ok) {
     await response.body?.cancel();
-    return { status: response.status, body: "" };
+    const wait = secondsToWait(response.status, response.headers.get("retry-after"), attempt);
+    if (wait === null) return { status: response.status, body: "" };
+    await setTimeout(wait * 1000);
+    return request(url, options, attempt + 1);
   }
   const decoder = new TextDecoder();
   let body = "";

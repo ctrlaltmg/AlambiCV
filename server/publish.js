@@ -5,7 +5,7 @@ import { listJobs, mapLimited, readJob } from "./providers.js";
  * @typedef {import('./sources.js').Source} Source
  * @typedef {import('./providers.js').Listing} Listing
  * @typedef {Listing & { detail: import('../public/jobs/match.js').Published }} PublishedListing
- * @typedef {{ employer: string, listings?: PublishedListing[], error?: true }} Result
+ * @typedef {{ employer: string, listings?: PublishedListing[], error?: string }} Result
  */
 
 const READ_CONCURRENCY = 3;
@@ -24,22 +24,29 @@ export const publishEmployer = async (
   { list = listJobs, read = readJob } = {},
 ) => {
   try {
-    const listings = await mapLimited(await list(source), READ_CONCURRENCY, async (listing) => {
+    const found = await list(source);
+    /** @type {unknown[]} */
+    const failures = [];
+    const listings = await mapLimited(found, READ_CONCURRENCY, async (listing) => {
       // An offer that cannot be read may be closed, so it is left out until the next time.
-      const detail = await read(source, listing.ref).catch(() => null);
+      const detail = await read(source, listing.ref).catch((error) => {
+        failures.push(error);
+        return null;
+      });
       if (!detail?.open) return null;
       const requirements = requirementsOf(listing.title, detail.description);
       return { ...listing, detail: { closes: detail.closes, requirements } };
     });
+    // Saying that it has no offers would be false.
+    if (found.length > 0 && failures.length === found.length) throw failures[0];
     return { employer, listings: listings.filter((listing) => listing !== null) };
-  } catch {
-    return { employer, error: true };
+  } catch (error) {
+    return { employer, error: error instanceof Error ? error.message : "Unknown error" };
   }
 };
 
 /** @param {Result[]} results */
-export const failedMost = (results) =>
-  results.filter(({ error }) => error).length > results.length / 2;
+export const allFailed = (results) => results.every(({ error }) => error);
 
 /**
  * A host that only serves files cannot send the policy, so the page carries it.
