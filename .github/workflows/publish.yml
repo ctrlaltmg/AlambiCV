@@ -33,6 +33,10 @@ jobs:
           path: node_modules/.cache/alambicv
           key: models-${{ hashFiles('server/models.js') }}
       - run: npm run check
+      # Offers from employers that do not answer GitHub, sent with "npm run offers".
+      - run: gh release download offers --pattern offers.ndjson || echo "No offers were sent"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

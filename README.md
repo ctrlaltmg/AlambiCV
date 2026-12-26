@@ -34,6 +34,8 @@ From the career sites of 37 companies, and only where their `robots.txt` allows 
 
 The published site is rebuilt three times a day with the offers open at that moment. It holds the title, place, dates, link and requirements of each one, not the text of the employer. Offers whose closing date has passed are hidden. The page says which companies did not answer.
 
+Many companies limit the requests that come from GitHub. `npm run offers` asks them from your own computer, leaves the public offers in a release called "offers" and publishes the site again. It needs the [GitHub command line](https://cli.github.com/) with your session. The part that reads the pages of the companies cannot start programs, read outside this folder or write any other file. GitHub uses those offers for up to three days, only for the companies that do not answer it.
+
 ## How employers are ranked
 
 Merco Talent Pharma 2026, or the general 2026 list for companies outside it (40%), Top Employers Spain 2026 (20%), headcount (20%) and revenue (20%). The figures and their years are in `public/jobs/employers.js` and should be updated every year. It is a guide, not a measure of what working there is like.

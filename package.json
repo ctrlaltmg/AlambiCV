@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server/main.js",
     "build": "node server/build.js",
+    "offers": "node --permission --allow-net --allow-fs-read=. --allow-fs-write=offers.ndjson server/collect-offers.js && node server/send-offers.js",
     "test": "node --test 'test/*.test.js'",
     "lint": "biome check --error-on-warnings .",
     "format": "biome check --write .",

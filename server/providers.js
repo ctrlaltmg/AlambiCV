@@ -75,7 +75,11 @@ const request = async (url, options = {}, attempt = 0) => {
   if (!response.ok) {
     await response.body?.cancel();
     const wait = secondsToWait(response.status, response.headers.get("retry-after"), attempt);
-    if (wait === null) return { status: response.status, body: "" };
+    if (wait === null) {
+      // A busy site says nothing about the offer: it must not pass for a closed one.
+      if (BUSY.has(response.status)) throw new Error(`Unexpected status ${response.status}`);
+      return { status: response.status, body: "" };
+    }
     await setTimeout(wait * 1000);
     return request(url, options, attempt + 1);
   }

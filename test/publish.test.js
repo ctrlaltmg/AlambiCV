@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { secondsToWait } from "../server/providers.js";
+import { readJob, secondsToWait } from "../server/providers.js";
 import { allFailed, publishEmployer, withPolicy } from "../server/publish.js";
 import { JOB_SOURCES } from "../server/sources.js";
 
@@ -73,4 +73,17 @@ test("the published page carries its security policy, or is not published", () =
   const html = withPolicy('<head><meta charset="utf-8" /></head>', "default-src 'none'");
   assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none'"/);
   assert.throws(() => withPolicy("<head></head>", "default-src 'none'"));
+});
+
+test("a busy site is not taken for a closed offer", async (context) => {
+  const answer = (/** @type {number} */ status) =>
+    context.mock.method(
+      globalThis,
+      "fetch",
+      async () => new Response("", { status, headers: { "retry-after": "3600" } }),
+    );
+  answer(429);
+  await assert.rejects(readJob(JOB_SOURCES.baxter, "/job/Madrid/Example_1"), /429/);
+  answer(404);
+  assert.equal(await readJob(JOB_SOURCES.baxter, "/job/Madrid/Example_1"), null);
 });

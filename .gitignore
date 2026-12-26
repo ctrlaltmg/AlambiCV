@@ -1,5 +1,6 @@
 node_modules/
 dist/
+offers.ndjson
 .DS_Store
 .env*
 # Never commit anyone's CV by accident.
