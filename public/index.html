@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AlambiCV</title>
+    <meta name="description" content="Review a CV as an automatic system would, and adapt it to open offers in the pharmaceutical industry in Spain. The CV never leaves the browser." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header class="top">
+        <p class="brand"><img src="icon.svg" alt="" width="28" height="28" />AlambiCV</p>
+        <nav aria-label="Steps">
+          <ol>
+            <li>
+              <button type="button" data-step="cv" aria-current="step" data-text>Your CV</button>
+            </li>
+            <li>
+              <button type="button" data-step="review" data-text disabled>Improvements</button>
+            </li>
+            <li>
+              <button type="button" data-step="jobs" data-text disabled>Offers</button>
+            </li>
+          </ol>
+        </nav>
+        <div class="tools">
+          <button type="button" id="erase" data-text hidden>Delete everything</button>
+          <button type="button" id="theme"></button>
+          <button type="button" id="language"></button>
+        </div>
+      </header>
+
+      <main>
+        <section id="step-cv" aria-labelledby="cv-title">
+          <div class="pitch">
+          <h1 id="cv-title" tabindex="-1" data-text>See what a machine reads in your CV</h1>
+          <p
+            class="lead" data-text
+          >Many companies filter CVs with a program before anybody sees them. Here you correct what that program does not understand, and adapt yours to open offers in the pharmaceutical industry in Spain.</p>
+          </div>
+          <div class="start">
+          <div class="drop" id="drop">
+            <label class="button" for="file" data-text>Choose your CV</label>
+            <input id="file" type="file" accept=".pdf,.docx,.jpg,.jpeg,.png" />
+            <p data-text
+            >PDF, Word, or a photo or scan. In Spanish or English. You can also drag it here.</p>
+          </div>
+          <details class="paste">
+            <summary data-text>Paste the text instead</summary>
+            <label for="pasted" data-text>Text of your CV</label>
+            <textarea id="pasted" rows="10" autocomplete="off"></textarea>
+            <button type="button" class="secondary" id="use-pasted" data-text>Review this text</button>
+          </details>
+          <p id="read-status" role="status"></p>
+          <p
+            class="privacy" data-text
+          >Your CV does not leave this computer and is not saved on it. It is deleted when you close the tab.</p>
+          </div>
+        </section>
+
+        <section id="step-review" aria-labelledby="review-title" hidden>
+          <h1 id="review-title" tabindex="-1" data-text>Improvements for your CV</h1>
+          <div class="split">
+            <div>
+              <p id="review-summary" class="lead" role="status"></p>
+              <ul id="findings" class="findings"></ul>
+              <p id="advice-sources" class="hint"></p>
+              <details>
+                <summary data-text>See the text that the machine receives</summary>
+                <pre id="raw"></pre>
+              </details>
+            </div>
+            <div>
+              <div class="versions" id="versions"></div>
+              <p id="version-status" class="hint" role="status"></p>
+              <form id="editor" class="editor" autocomplete="off"></form>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="secondary" id="download" data-text>Download in Word</button>
+            <button type="button" class="secondary" id="print" data-text>Save as PDF</button>
+            <label for="design" data-text>Design</label>
+            <select id="design">
+              <option value="original" data-text>The style of your CV</option>
+              <option value="simple" data-text>Simple design</option>
+            </select>
+          </div>
+          <p id="design-note" class="hint"></p>
+          <div class="next">
+            <button type="button" class="secondary" data-go="cv" data-text>Back</button>
+            <button type="button" class="button" data-go="jobs" data-text>Continue to the offers</button>
+          </div>
+        </section>
+
+        <section id="step-jobs" aria-labelledby="jobs-title" hidden>
+          <h1 id="jobs-title" tabindex="-1" data-text>Open offers</h1>
+          <div class="search">
+            <details id="filter-box" open>
+              <summary data-text>Filters and context</summary>
+              <form id="filters" autocomplete="off"></form>
+            </details>
+            <div>
+              <div class="results-bar">
+                <p id="job-status" role="status"></p>
+                <label for="order" data-text>Sort by</label>
+                <select id="order">
+                  <option value="employer" data-text>Best employer</option>
+                  <option value="fit" data-text>Fit with your CV</option>
+                  <option value="employees" data-text>Company size</option>
+                  <option value="revenue" data-text>Revenue</option>
+                  <option value="date" data-text>Newest</option>
+                </select>
+              </div>
+              <div id="results"></div>
+              <button type="button" class="secondary" id="more" data-text hidden>Show more offers</button>
+              <aside id="elsewhere"></aside>
+            </div>
+          </div>
+          <div class="next">
+            <button type="button" class="secondary" data-go="review" data-text>Back to the improvements</button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <article id="sheet" aria-hidden="true"></article>
+  </body>
+</html>

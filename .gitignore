@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+# Never commit anyone's CV by accident.
+*.pdf
+*.docx

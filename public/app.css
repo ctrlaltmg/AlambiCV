@@ -1,0 +1,1034 @@
+/* A job site for the pharmaceutical industry: petrol green for the frame, amber for what to do next. */
+:root {
+  --ink: light-dark(#13241f, #e9f0ee);
+  --soft: light-dark(#53655f, #a3b5af);
+  --petrol: light-dark(#0b5d53, #5cc9b7);
+  --on-petrol: light-dark(#fff, #06201c);
+  --bar: light-dark(#083f38, #0b2a26);
+  --amber: #ffbd2e;
+  --amber-ink: #2b1d00;
+  --green: light-dark(#157347, #62d394);
+  --orange: light-dark(#9a5b00, #ffbd2e);
+  --red: light-dark(#b3261e, #ff8f86);
+  --page: light-dark(#eff4f2, #0d1715);
+  --card: light-dark(#fff, #16231f);
+  --tint: light-dark(#dfece8, #20352f);
+  --line: light-dark(#cddad6, #2d423c);
+  --edge: light-dark(#768a83, #7d918a);
+  --radius: 10px;
+  --quick: 0ms;
+  color-scheme: light dark;
+  font:
+    1rem / 1.5 "Avenir Next",
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+  interpolate-size: allow-keywords;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+#app {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 5rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 700;
+}
+
+h1:focus {
+  outline: none;
+}
+
+a {
+  color: var(--petrol);
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.lead {
+  max-width: 44rem;
+  margin: 0 0 1.75rem;
+  font-size: 1.125rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+label,
+legend {
+  font-weight: 600;
+}
+
+summary {
+  color: var(--petrol);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Controls */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.button,
+.secondary {
+  display: inline-block;
+  padding: 0.65rem 1.2rem;
+  border: 2px solid var(--petrol);
+  border-radius: 8px;
+  background: var(--petrol);
+  color: var(--on-petrol);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    translate var(--quick);
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--petrol) 85%, var(--ink));
+}
+
+.secondary {
+  background: none;
+  color: var(--petrol);
+}
+
+.secondary:hover {
+  background: var(--tint);
+}
+
+:is(.button, .secondary):active {
+  translate: 0 2px;
+}
+
+.button.apply,
+.next .button,
+.drop .button {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+
+:is(.button.apply, .next .button, .drop .button):hover {
+  background: #ffcb5c;
+}
+
+input:not([type="checkbox"], [type="file"]),
+select,
+textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* Header: a line slides under the current step. */
+.top {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2.5rem;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: max(1.5rem, 50vw - 37.5rem);
+  background: var(--bar);
+  color: #fff;
+  view-transition-name: top;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.brand img {
+  padding: 3px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.top ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top ol::before {
+  position: absolute;
+  bottom: 0;
+  width: calc(100% / 3);
+  height: 4px;
+  background: var(--amber);
+  content: "";
+  transition: translate var(--quick);
+}
+
+.top ol:has(li:nth-child(2) [aria-current])::before {
+  translate: 100%;
+}
+
+.top ol:has(li:nth-child(3) [aria-current])::before {
+  translate: 200%;
+}
+
+.top button {
+  border: 0;
+  background: none;
+  color: #fff;
+}
+
+.top ol {
+  counter-reset: step;
+}
+
+.top li {
+  counter-increment: step;
+}
+
+.top nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.85rem 1.25rem;
+}
+
+.top nav button::before {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  content: counter(step);
+  place-items: center;
+  transition:
+    background-color var(--quick),
+    color var(--quick);
+}
+
+.top nav button[aria-current] {
+  font-weight: 700;
+}
+
+.top nav button[aria-current]::before {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+
+/* The steps before the current one are done. The tick is only for the eyes. */
+.top nav li:has(~ li [aria-current]) button::before {
+  border-color: #fff;
+  background: #fff;
+  color: #083f38;
+  content: "✓" / "";
+}
+
+.top nav :disabled {
+  color: #9fbab4;
+  cursor: default;
+}
+
+.top .tools button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #ffffff80;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color var(--quick),
+    translate var(--quick);
+}
+
+.top .tools button:hover {
+  border-color: #fff;
+  background: #ffffff26;
+}
+
+.top .tools button:active {
+  translate: 0 2px;
+}
+
+.tools {
+  display: flex;
+  gap: 1.25rem;
+  margin-left: auto;
+}
+
+/* The way on is always in sight, however long the step is. */
+.next {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin: 2rem calc(50% - 50vw) 0;
+  padding: 0.85rem max(1.5rem, 50vw - 37.5rem);
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+
+/* Step 1: the pitch on the left, the way in on the right. */
+#step-cv {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  margin-inline: calc(50% - 50vw);
+  padding: 4rem max(1.5rem, 50vw - 37.5rem);
+  background: var(--tint);
+}
+
+#step-cv h1 {
+  margin-top: 0;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.08;
+}
+
+.pitch .lead {
+  margin-bottom: 0;
+}
+
+.start {
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 10px 30px rgb(8 63 56 / 14%);
+}
+
+.start > :last-child {
+  margin-bottom: 0;
+}
+
+.drop {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  padding: 2rem 1.5rem;
+  overflow: hidden;
+  border: 2px dashed var(--edge);
+  border-radius: var(--radius);
+  transition:
+    background-color var(--quick),
+    border-color var(--quick);
+}
+
+.drop.over {
+  border-color: var(--petrol);
+  background: var(--tint);
+}
+
+/* A light goes over the box while the file is read. */
+.drop[aria-busy="true"]::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent 40%,
+    color-mix(in srgb, var(--petrol) 20%, transparent) 49.5%,
+    var(--petrol) 50%,
+    transparent 50.5%
+  );
+  content: "";
+}
+
+@keyframes scan {
+  from {
+    translate: 0 -50%;
+  }
+
+  to {
+    translate: 0 50%;
+  }
+}
+
+.drop .button {
+  padding: 0.8rem 1.6rem;
+  font-size: 1.125rem;
+}
+
+.drop p {
+  margin: 0;
+}
+
+.drop input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.paste {
+  margin-top: 1.25rem;
+}
+
+.paste label {
+  display: block;
+  margin: 1rem 0 0.35rem;
+}
+
+.paste .secondary {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.drop:has(input:focus-visible) .button {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+#read-status {
+  margin: 1rem 0;
+  font-weight: 600;
+}
+
+#read-status:empty {
+  margin: 0;
+}
+
+.privacy {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+/* Step 2 */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2rem;
+}
+
+.findings,
+.editor,
+.job,
+#filter-box,
+#elsewhere {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.findings {
+  margin: 0 0 1.25rem;
+  padding: 0 1.25rem;
+  list-style: none;
+}
+
+.findings li {
+  padding: 1rem 0;
+}
+
+.findings li + li {
+  border-top: 1px solid var(--line);
+}
+
+.findings .error {
+  --state: var(--red);
+}
+
+.findings .warning {
+  --state: var(--orange);
+}
+
+.findings .done {
+  --state: var(--green);
+}
+
+.findings strong,
+.findings span {
+  display: block;
+}
+
+.findings .state {
+  width: fit-content;
+  margin-bottom: 0.35rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--state) 12%, transparent);
+  color: var(--state);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.findings .rewrite {
+  margin: 0.5rem 0;
+}
+
+pre {
+  max-height: 26rem;
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--tint);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+}
+
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.versions .secondary[aria-pressed="true"] {
+  background: var(--petrol);
+  color: var(--on-petrol);
+}
+
+#version-status:not(:empty) {
+  margin-bottom: 0.75rem;
+}
+
+.editor {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.editor label {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.editor .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.editor textarea {
+  field-sizing: content;
+  min-height: 4.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.actions select {
+  width: auto;
+}
+
+#design-note {
+  margin-top: 0.75rem;
+}
+
+/* Step 3 */
+.search {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+#filter-box {
+  padding: 1rem 1.25rem;
+}
+
+#filters {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 0.25rem;
+  padding: 0;
+}
+
+.check {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  font-weight: 400;
+}
+
+.check input {
+  accent-color: var(--petrol);
+}
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.results-bar p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.results-bar select {
+  width: auto;
+}
+
+/* A thin moving line while employers are still answering. */
+#results::before {
+  display: block;
+  height: 3px;
+  margin-top: 0.75rem;
+  content: "";
+}
+
+#results[aria-busy="true"]::before {
+  background: linear-gradient(90deg, var(--tint), var(--petrol), var(--tint)) 0 / 50% 100%;
+}
+
+@keyframes progress {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+.company {
+  margin: 2rem 0 0.85rem;
+}
+
+.company h2 {
+  margin: 0 0 0.2rem;
+  font-size: 1.375rem;
+}
+
+.facts {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.job {
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  transition: border-color var(--quick);
+}
+
+.job:is(:hover, [open]) {
+  border-color: var(--petrol);
+}
+
+.job > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  color: var(--ink);
+  font-weight: 400;
+  list-style: none;
+}
+
+.job > summary::-webkit-details-marker {
+  display: none;
+}
+
+.job > summary:focus-visible {
+  outline-offset: -4px;
+}
+
+.logo {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--petrol);
+  font-size: 1.25rem;
+  font-weight: 700;
+  place-items: center;
+}
+
+.job h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.employer {
+  display: block;
+  color: var(--petrol);
+  font-weight: 600;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.tags span {
+  padding: 0.1rem 0.55rem;
+  border-radius: 4px;
+  background: var(--tint);
+  font-size: 0.875rem;
+}
+
+.side {
+  display: grid;
+  align-content: space-between;
+  justify-items: end;
+  gap: 0.5rem;
+}
+
+.fit {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+
+.fit.high {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.cta {
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  background: var(--petrol);
+  color: var(--on-petrol);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.job[open] .cta {
+  visibility: hidden;
+}
+
+.offer {
+  padding: 0.25rem 1.25rem 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.offer h4 {
+  margin: 1.25rem 0 0.35rem;
+}
+
+.offer ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.offer .description {
+  max-width: 75ch;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-line;
+}
+
+.terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+
+.closed {
+  color: var(--red);
+  font-weight: 600;
+}
+
+#more {
+  margin-top: 1rem;
+}
+
+#elsewhere {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+}
+
+#elsewhere h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+#elsewhere h2 ~ h2 {
+  margin-top: 1.5rem;
+}
+
+#elsewhere p {
+  max-width: 70ch;
+  margin: 0;
+}
+
+#elsewhere p + p {
+  margin-top: 0.75rem;
+}
+
+#sheet,
+[hidden],
+#step-cv[hidden] {
+  display: none;
+}
+
+/* The choice of the person wins over the system, except on paper. */
+@media screen {
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+/* Movement: only for people who have not asked the system to reduce it. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --quick: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .drop[aria-busy="true"]::after {
+    animation: scan 1.8s ease-in-out infinite alternate;
+  }
+
+  #results[aria-busy="true"]::before {
+    animation: progress 1.4s linear infinite;
+  }
+
+  ::view-transition-old(root) {
+    animation: leave 140ms ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: arrive 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: var(--from, 0) 0;
+    }
+  }
+
+  :root[data-direction="forward"] {
+    --from: 2rem;
+  }
+
+  :root[data-direction="back"] {
+    --from: -2rem;
+  }
+
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      height 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 200ms,
+      content-visibility 320ms allow-discrete;
+  }
+
+  details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 56rem) {
+  #step-cv,
+  .split,
+  .search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #step-cv {
+    gap: 2rem;
+    padding-block: 2.5rem;
+  }
+
+  .top nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .top nav button {
+    padding: 0.7rem 0.5rem;
+  }
+}
+
+@media (max-width: 34rem) {
+  .top nav button {
+    gap: 0.35rem;
+    padding-inline: 0.3rem;
+    white-space: nowrap;
+  }
+
+  .tools {
+    gap: 0.5rem;
+  }
+
+  .top .tools button {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .editor .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .job > summary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .side {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 18mm;
+}
+
+@page full {
+  margin: 0;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    background: #fff;
+  }
+
+  #app {
+    display: none;
+  }
+
+  /* Sizes, colours and fonts come from the original CV: see output.js. */
+  #sheet {
+    display: block;
+    line-height: 1.4;
+  }
+
+  #sheet :is(h1, h2) {
+    font-family: inherit;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  #sheet h1 {
+    margin: 0;
+  }
+
+  #sheet h2 {
+    margin: 12pt 0 3pt;
+    break-after: avoid;
+  }
+
+  /* The sidebar and its colour reach the edges of the paper, on every page. */
+  :root:has(#sheet.columns) {
+    background: var(--print-background);
+    print-color-adjust: exact;
+  }
+
+  #sheet.columns {
+    page: full;
+    display: grid;
+  }
+
+  #sheet.columns > div {
+    min-width: 0;
+    padding: 14mm 7mm;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+  }
+
+  /* A Word file brings its own margins and styles. */
+  #sheet.word {
+    page: full;
+    line-height: normal;
+    print-color-adjust: exact;
+  }
+
+  #sheet.word > section {
+    /* For a file that does not say its margins. The viewer writes the others on the element. */
+    padding: 25mm;
+    break-after: page;
+  }
+
+  #sheet.word > section:last-of-type {
+    break-after: auto;
+  }
+
+  #sheet p {
+    margin: 0 0 3pt;
+  }
+
+  #sheet ul {
+    margin: 0;
+    padding-left: 14pt;
+  }
+}
