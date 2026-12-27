@@ -21,7 +21,7 @@ const detail = {
 };
 
 test("only open offers are published, with what they ask for and without their text", async () => {
-  const { listings } = await publishEmployer("bayer", JOB_SOURCES.bayer, {
+  const { listings, unread } = await publishEmployer("bayer", JOB_SOURCES.bayer, {
     list: async () => ["open", "closed", "gone", "broken"].map(listing),
     read: async (_, ref) => {
       if (ref === "broken") throw new Error("down");
@@ -33,6 +33,7 @@ test("only open offers are published, with what they ask for and without their t
     listings?.map(({ ref }) => ref),
     ["open"],
   );
+  assert.deepEqual(unread, ["broken"], "closed and withdrawn offers were read");
   const published = listings?.[0].detail;
   assert.equal(published?.closes, "2027-01-31");
   assert.equal(published?.requirements.years, 3);

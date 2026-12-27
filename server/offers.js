@@ -26,23 +26,27 @@ export const collectOffers = () =>
   }));
 
 /**
- * What an employer answers now, or else what it answered a computer in the last days.
+ * What an employer answers now. What it does not answer, in full or in part, comes from what it
+ * answered a computer in the last days.
  * @param {Checked[]} fresh
  * @param {Checked[]} saved
  * @param {Date} now
+ * @returns {Checked[]}
  */
 export const mergeOffers = (fresh, saved, now) => {
   const today = now.toISOString().slice(0, 10);
-  return fresh.map((result) => {
-    if (result.listings) return result;
+  return fresh.map(({ unread, ...result }) => {
+    if (result.listings && !unread) return result;
     const other = saved.find(({ employer }) => employer === result.employer);
     if (!other?.listings || !(now.getTime() - Date.parse(other.checked) < MAX_AGE_MS)) {
       return result;
     }
-    const listings = other.listings.filter(
-      ({ detail }) => !(detail.closes && detail.closes < today),
-    );
-    return { ...other, listings };
+    const open = other.listings.filter(({ detail }) => !(detail.closes && detail.closes < today));
+    if (!result.listings) return { ...other, listings: open };
+    const missing = open.filter(({ ref }) => unread?.includes(ref));
+    if (missing.length === 0) return result;
+    // The date is the oldest one, so that the page never promises more than was checked.
+    return { ...result, checked: other.checked, listings: [...result.listings, ...missing] };
   });
 };
 

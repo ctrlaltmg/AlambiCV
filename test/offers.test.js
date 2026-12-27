@@ -72,3 +72,17 @@ test("a dropped connection is tried again, but not forever", async () => {
   await assert.rejects(withRetries(failsUntil(9), { waitMs: 0 }), /connection reset/);
   assert.equal(calls, 4);
 });
+
+test("offers that an employer lists but does not show come from the computer", () => {
+  const named = (/** @type {string} */ ref) => ({ ...offer(null), ref });
+  const saved = answered("2027-01-09T12:00:00Z", named("read"), named("unread"), named("closed"));
+  const partial = { ...answered(NOW.toISOString(), named("read")), unread: ["unread"] };
+  const [result] = mergeOffers([partial], [saved], NOW);
+  assert.deepEqual(
+    result.listings?.map(({ ref }) => ref),
+    ["read", "unread"],
+    "one that the employer no longer lists does not come back",
+  );
+  assert.equal(result.checked, saved.checked);
+  assert.equal(result.unread, undefined);
+});

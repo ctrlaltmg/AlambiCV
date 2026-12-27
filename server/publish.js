@@ -5,7 +5,8 @@ import { listJobs, mapLimited, readJob } from "./providers.js";
  * @typedef {import('./sources.js').Source} Source
  * @typedef {import('./providers.js').Listing} Listing
  * @typedef {Listing & { detail: import('../public/jobs/match.js').Published }} PublishedListing
- * @typedef {{ employer: string, listings?: PublishedListing[], error?: string }} Result
+ * @typedef {{ employer: string, listings?: PublishedListing[], unread?: string[], error?: string }} Result
+ *   Unread are the references of the offers that are listed but could not be read.
  */
 
 const READ_CONCURRENCY = 3;
@@ -27,10 +28,13 @@ export const publishEmployer = async (
     const found = await list(source);
     /** @type {unknown[]} */
     const failures = [];
+    /** @type {string[]} */
+    const unread = [];
     const listings = await mapLimited(found, READ_CONCURRENCY, async (listing) => {
       // An offer that cannot be read may be closed, so it is left out until the next time.
       const detail = await read(source, listing.ref).catch((error) => {
         failures.push(error);
+        unread.push(listing.ref);
         return null;
       });
       if (!detail?.open) return null;
@@ -39,7 +43,11 @@ export const publishEmployer = async (
     });
     // Saying that it has no offers would be false.
     if (found.length > 0 && failures.length === found.length) throw failures[0];
-    return { employer, listings: listings.filter((listing) => listing !== null) };
+    return {
+      employer,
+      listings: listings.filter((listing) => listing !== null),
+      ...(unread.length > 0 && { unread }),
+    };
   } catch (error) {
     return { employer, error: error instanceof Error ? error.message : "Unknown error" };
   }
