@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { isValidRef, mapLimited } from "./providers.js";
 import { publishEmployer } from "./publish.js";
 import { JOB_SOURCES } from "./sources.js";
@@ -81,6 +82,23 @@ export const readOffers = async (path) => {
   } catch (error) {
     if (/** @type {NodeJS.ErrnoException} */ (error).code === "ENOENT") return [];
     throw error;
+  }
+};
+
+/**
+ * Tries again when a task fails: a computer that has just woken up can lose its connection.
+ * @template T
+ * @param {() => Promise<T>} task
+ * @param {{ attempts?: number, waitMs?: number }} [options]
+ * @returns {Promise<T>}
+ */
+export const withRetries = async (task, { attempts = 4, waitMs = 30_000 } = {}) => {
+  try {
+    return await task();
+  } catch (error) {
+    if (attempts <= 1) throw error;
+    await setTimeout(waitMs);
+    return withRetries(task, { attempts: attempts - 1, waitMs });
   }
 };
 

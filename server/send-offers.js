@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { OFFERS_FILE } from "./offers.js";
+import { OFFERS_FILE, withRetries } from "./offers.js";
 
 /**
  * Leaves the offers collected by collect-offers.js in a release of the repository and asks GitHub
@@ -9,7 +9,8 @@ import { OFFERS_FILE } from "./offers.js";
 const RELEASE = "offers";
 
 /** @param {string[]} options */
-const github = (...options) => promisify(execFile)("gh", options, { cwd: import.meta.dirname });
+const github = (...options) =>
+  withRetries(() => promisify(execFile)("gh", options, { cwd: import.meta.dirname }));
 
 const { stdout } = await github("release", "list", "--json", "tagName");
 const exists = JSON.parse(stdout).some(

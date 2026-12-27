@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { mergeOffers, parseOffers, readOffers, writeOffers } from "../server/offers.js";
+import {
+  mergeOffers,
+  parseOffers,
+  readOffers,
+  withRetries,
+  writeOffers,
+} from "../server/offers.js";
 
 const NOW = new Date("2027-01-10T12:00:00Z");
 const offer = (/** @type {string | null} */ closes, url = "https://example.com/1") => ({
@@ -51,4 +57,18 @@ test("the file is read back without strange employers or links", async () => {
   const parsed = parseOffers(writeOffers(results));
   assert.deepEqual(parsed, [answered(NOW.toISOString(), offer(null))]);
   assert.deepEqual(await readOffers("/does/not/exist"), []);
+});
+
+test("a dropped connection is tried again, but not forever", async () => {
+  let calls = 0;
+  const failsUntil = (/** @type {number} */ success) => async () => {
+    calls += 1;
+    if (calls < success) throw new Error("connection reset");
+    return "sent";
+  };
+  assert.equal(await withRetries(failsUntil(3), { waitMs: 0 }), "sent");
+  assert.equal(calls, 3);
+  calls = 0;
+  await assert.rejects(withRetries(failsUntil(9), { waitMs: 0 }), /connection reset/);
+  assert.equal(calls, 4);
 });

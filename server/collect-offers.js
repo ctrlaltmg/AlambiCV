@@ -1,5 +1,12 @@
 import { writeFile } from "node:fs/promises";
-import { collectOffers, OFFERS_FILE, printSummary, writeOffers } from "./offers.js";
+import {
+  collectOffers,
+  mergeOffers,
+  OFFERS_FILE,
+  printSummary,
+  readOffers,
+  writeOffers,
+} from "./offers.js";
 import { allFailed } from "./publish.js";
 
 /**
@@ -10,4 +17,6 @@ import { allFailed } from "./publish.js";
 const results = await collectOffers();
 printSummary(results);
 if (allFailed(results)) throw new Error("No employer answered: nothing is sent");
-await writeFile(OFFERS_FILE, writeOffers(results));
+// A bad connection must not replace what other employers answered in the last days.
+const merged = mergeOffers(results, await readOffers(OFFERS_FILE), new Date());
+await writeFile(OFFERS_FILE, writeOffers(merged));
